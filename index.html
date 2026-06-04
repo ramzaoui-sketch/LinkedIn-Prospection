@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FundVis — LinkedIn Outreach Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --orange:      #ff914d;
+    --orange-dark: #e07030;
+    --orange-pale: #fff0e8;
+    --light:       #f5f3f5;
+    --mid:         #d9d9d9;
+    --dark:        #1a1a1a;
+    --text-muted:  #888888;
+    --white:       #ffffff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--light);
+    color: var(--dark);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--mid);
+    padding: 1.25rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--dark);
+    letter-spacing: -0.01em;
+  }
+
+  .logo span { color: var(--orange); }
+
+  .header-tag {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--white);
+    padding: 4rem 2.5rem 4.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--orange);
+  }
+
+  .hero-inner { max-width: 900px; margin: 0 auto; }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 300;
+    color: var(--dark);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 strong {
+    color: var(--orange);
+    font-weight: 600;
+    font-style: italic;
+  }
+
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: 300;
+    max-width: 420px;
+  }
+
+  /* Container */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+  }
+
+  /* Section label */
+  .section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 0.9rem;
+  }
+
+  /* Persona pills */
+  .persona-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2.75rem;
+  }
+
+  .persona-pill {
+    background: var(--white);
+    border: 1.5px solid var(--mid);
+    color: var(--dark);
+    padding: 0.55rem 1.2rem;
+    border-radius: 100px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .persona-pill:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  .persona-pill.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  /* Angle cards */
+  .angle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .angle-card {
+    background: var(--white);
+    border: 1.5px solid var(--mid);
+    border-radius: 14px;
+    padding: 1.1rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: 'DM Sans', sans-serif;
+    text-align: left;
+  }
+
+  .angle-card:hover {
+    border-color: var(--orange);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255,145,77,0.12);
+  }
+
+  .angle-card.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255,145,77,0.25);
+  }
+
+  .angle-icon {
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .angle-title {
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--dark);
+    line-height: 1.35;
+  }
+
+  .angle-card.active .angle-title { color: var(--white); }
+
+  /* Message panel */
+  .message-panel {
+    background: var(--white);
+    border-radius: 16px;
+    border: 1.5px solid var(--mid);
+    overflow: hidden;
+    display: none;
+  }
+
+  .message-panel.visible {
+    display: block;
+    animation: fadeUp 0.22s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .message-panel-header {
+    background: var(--light);
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--mid);
+  }
+
+  .message-panel-header span {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .copy-btn {
+    background: var(--orange);
+    color: var(--white);
+    border: none;
+    padding: 0.45rem 1.1rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s ease;
+  }
+
+  .copy-btn:hover { background: var(--orange-dark); }
+  .copy-btn.copied { background: var(--dark); color: var(--white); }
+
+  .message-body {
+    padding: 2rem;
+    font-size: 1rem;
+    line-height: 1.9;
+    color: var(--dark);
+    white-space: pre-wrap;
+    font-weight: 300;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--white);
+    border-top: 1px solid var(--mid);
+    padding: 1.5rem 2.5rem;
+    text-align: center;
+  }
+
+  footer p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  footer strong { color: var(--orange); font-weight: 500; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    header { padding: 1rem 1.25rem; }
+    .hero { padding: 2.5rem 1.25rem 3rem; }
+    .container { padding: 2rem 1.25rem; }
+    .angle-grid { grid-template-columns: 1fr 1fr; }
+    footer { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><img src="fundvis-logo.png" alt="FundVis" style="height: 32px; width: auto; display: block;" /></div>
+  <div class="header-tag">LinkedIn Outreach Tool</div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>The right message<br>for the <strong>right person.</strong></h1>
+    <p>Pick a persona, pick an angle, and get a message ready to send.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="section-label">Who are you messaging?</div>
+  <div class="persona-grid" id="personaGrid"></div>
+
+  <div id="angleSection" style="display:none;">
+    <div class="section-label">What's the angle?</div>
+    <div class="angle-grid" id="angleGrid"></div>
+  </div>
+
+  <div class="message-panel" id="messagePanel">
+    <div class="message-panel-header">
+      <span>Your message</span>
+      <button class="copy-btn" id="copyBtn">Copy</button>
+    </div>
+    <div class="message-body" id="messageBody"></div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Built for <strong>FundVis</strong> — Fund oversight, compliance and provider monitoring.</p>
+</footer>
+
+<script>
+var data = {
+  oversight: {
+    label: "Oversight Officer",
+    icon: "🔍",
+    pains: [
+      { key: "providers", icon: "🗂", label: "Monitoring multiple service providers",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. How do you keep track of everything across your service providers? Like the reviews, the follow-ups, knowing what's been signed off and what's still pending. Is that all manual or do you have something in place?" },
+      { key: "cssf", icon: "📋", label: "CSSF inspection prep",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. CSSF inspections are honestly one of those things that can catch teams off guard. How do you handle it when one comes up? Is it a lot of last-minute pulling things together, or is your oversight documentation pretty much always ready to go?" }
+    ]
+  },
+  compliance: {
+    label: "Compliance Officer",
+    icon: "✅",
+    pains: [
+      { key: "ddq", icon: "📝", label: "Managing DDQs across providers",
+        msg: "Hey [Name]!\n\nSaw your profile and thought I'd reach out. For DDQ tracking across your providers, how do you manage who's responded, who's overdue, which version is actually current? Is that something you have a system for or is it still pretty manual?" },
+      { key: "aml", icon: "🔒", label: "AML / KYC ongoing monitoring",
+        msg: "Hey [Name]!\n\nSaw your profile and thought I'd reach out. For AML and KYC monitoring across your investor base, do you have an automated tool handling that or is it mostly a manual review process?" }
+    ]
+  },
+  risk: {
+    label: "Risk Manager",
+    icon: "⚡",
+    pains: [
+      { key: "assessment", icon: "📊", label: "Third-party risk assessments",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. When you're running a third-party risk assessment, what does that actually look like? Is it mostly manual, spreadsheets and emails back and forth, or do you have something more structured in place?" }
+    ]
+  },
+  conducting: {
+    label: "Conducting Officer",
+    icon: "🏛",
+    pains: [
+      { key: "delegation", icon: "👁", label: "Visibility across delegated functions",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. As a conducting officer you're accountable for delegated functions too. How do you actually keep visibility across all of them day to day? Is there a tool or system that consolidates it for you or is it more scattered depending on the team?" },
+      { key: "cssf", icon: "📌", label: "Regulatory accountability",
+        msg: "Hey [Name]!\n\nSaw your profile and wanted to reach out. When the CSSF asks you to demonstrate governance over your delegated functions, how ready is that on your end? Is it all documented and centralised somewhere or is it more of a manual exercise to pull it together each time?" }
+    ]
+  },
+  ceo: {
+    label: "CEO / MD",
+    icon: "💼",
+    pains: [
+      { key: "referral1", icon: "🤝", label: "General warm referral",
+        msg: "Hey [Name]!\n\nSaw your profile and thought I'd reach out. I work with fund managers and AIFMs on the oversight and compliance side, specifically helping teams get out of the spreadsheet and email chaos that builds up around provider monitoring and regulatory documentation.\n\nNot sure if it's relevant to your world but is there someone on your team who deals with that side, an oversight officer, compliance or risk person, who might be worth a quick conversation?" },
+      { key: "referral2", icon: "💬", label: "Ops / compliance angle",
+        msg: "Hey [Name]!\n\nSaw your profile and thought I'd reach out. A lot of the fund management teams I speak with are dealing with the same thing, oversight, compliance and risk work that's technically getting done but held together by Excel and email chains rather than anything structured.\n\nIs that something that comes up in your organisation? If so, happy to share what we've seen work, or if there's a better person on your team to connect with, just point me their way!" }
+    ]
+  }
+};
+
+var personaGrid = document.getElementById("personaGrid");
+Object.keys(data).forEach(function(key) {
+  var btn = document.createElement("button");
+  btn.className = "persona-pill";
+  btn.textContent = data[key].icon + "  " + data[key].label;
+  btn.onclick = function() {
+    document.querySelectorAll(".persona-pill").forEach(function(p) { p.classList.remove("active"); });
+    btn.classList.add("active");
+    buildAngles(key);
+    document.getElementById("messagePanel").classList.remove("visible");
+  };
+  personaGrid.appendChild(btn);
+});
+
+function buildAngles(personaKey) {
+  var grid = document.getElementById("angleGrid");
+  var section = document.getElementById("angleSection");
+  grid.innerHTML = "";
+  section.style.display = "block";
+  data[personaKey].pains.forEach(function(p) {
+    var card = document.createElement("button");
+    card.className = "angle-card";
+    card.innerHTML = '<span class="angle-icon">' + p.icon + '</span><span class="angle-title">' + p.label + '</span>';
+    card.onclick = function() {
+      document.querySelectorAll(".angle-card").forEach(function(c) { c.classList.remove("active"); });
+      card.classList.add("active");
+      showMessage(p.msg);
+    };
+    grid.appendChild(card);
+  });
+}
+
+function showMessage(msg) {
+  document.getElementById("messageBody").textContent = msg;
+  var panel = document.getElementById("messagePanel");
+  panel.classList.add("visible");
+  document.getElementById("copyBtn").textContent = "Copy";
+  document.getElementById("copyBtn").classList.remove("copied");
+  setTimeout(function() { panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 100);
+}
+
+document.getElementById("copyBtn").addEventListener("click", function() {
+  var msg = document.getElementById("messageBody").textContent;
+  navigator.clipboard.writeText(msg).then(function() {
+    var btn = document.getElementById("copyBtn");
+    btn.textContent = "Copied!";
+    btn.classList.add("copied");
+    setTimeout(function() { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 2000);
+  });
+});
+</script>
+</body>
+</html>
